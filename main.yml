@@ -1,0 +1,165 @@
+name: Build Vinod Kirana APK
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Prepare Android Project
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          mkdir -p app/src/main/assets app/src/main/java/com/vinodkirana/store app/src/main/res/mipmap-xxxhdpi
+          if [ -f "index.html" ]; then cp index.html app/src/main/assets/index.html; elif [ -f "ai_studio_code.html" ]; then cp ai_studio_code.html app/src/main/assets/index.html; else echo "index.html missing" && exit 1; fi
+          node -e 'const fs=require("fs"),z=require("zlib");const cr=b=>{let c=0xffffffff;for(let i=0;i<b.length;i++){c^=b[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xedb88320&-(c&1));}return(c^0xffffffff)>>>0;};const ch=(t,d)=>{const l=Buffer.alloc(4),tt=Buffer.from(t,"ascii"),c=Buffer.alloc(4);l.writeUInt32BE(d.length,0);c.writeUInt32BE(cr(Buffer.concat([tt,d])),0);return Buffer.concat([l,tt,d,c]);};const s=192,raw=Buffer.alloc((s*4+1)*s),cx=s/2,cy=s/2;for(let y=0;y<s;y++){const r0=y*(s*4+1);raw[r0]=0;for(let x=0;x<s;x++){let r=6,g=95,b=70;const u=(x-cx)/(s*.36),v=(y-cy)/(s*.36),bd=Math.abs(u)<=.62&&v>=-.16&&v<=.72,ct=Math.abs(u)<=.44&&v>=.02&&v<=.54,hd=Math.hypot(u,(v+.16)*.95),hn=v<=-.12&&hd>=.24&&hd<=.4,bg=Math.abs(u)<=.22&&v>=.18&&v<=.34;if((bd&&!ct)||hn){r=255;g=255;b=255;}if(bg){r=245;g=158;b=11;}const i=r0+1+x*4;raw[i]=r;raw[i+1]=g;raw[i+2]=b;raw[i+3]=255;}}const ih=Buffer.alloc(13);ih.writeUInt32BE(s,0);ih.writeUInt32BE(s,4);ih[8]=8;ih[9]=6;fs.writeFileSync("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch("IHDR",ih),ch("IDAT",z.deflateSync(raw)),ch("IEND",Buffer.alloc(0))]));'
+          cat << 'EOF' > settings.gradle
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
+          rootProject.name = "VinodKirana"
+          include ":app"
+          EOF
+          cat << 'EOF' > gradle.properties
+          android.useAndroidX=true
+          android.enableJetifier=true
+          org.gradle.jvmargs=-Xmx2048m
+          EOF
+          cat << 'EOF' > build.gradle
+          plugins { id "com.android.application" version "8.6.1" apply false }
+          EOF
+          cat << 'EOF' > app/build.gradle
+          plugins { id "com.android.application" }
+          android {
+            namespace "com.vinodkirana.store"
+            compileSdk 35
+            defaultConfig { applicationId "com.vinodkirana.store"; minSdk 24; targetSdk 35; versionCode 3; versionName "3.0" }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies {
+            implementation "com.journeyapps:zxing-android-embedded:4.3.0"
+            implementation "androidx.appcompat:appcompat:1.7.0"
+          }
+          EOF
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.CAMERA" />
+            <uses-feature android:name="android.hardware.camera" android:required="false" />
+            <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+            <application android:allowBackup="true" android:hardwareAccelerated="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:label="Vinod Kirana" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+                <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat << 'EOF' > app/src/main/java/com/vinodkirana/store/MainActivity.java
+          package com.vinodkirana.store;
+          import android.Manifest; import android.app.*; import android.content.*; import android.content.pm.PackageManager;
+          import android.graphics.Color; import android.net.Uri; import android.os.*; import android.print.*; import android.provider.*;
+          import android.view.*; import android.webkit.*; import android.widget.*;
+          import com.google.zxing.integration.android.*; import java.io.*; import java.nio.charset.StandardCharsets;
+          public class MainActivity extends Activity {
+            private static final int REQ_FILE = 101, REQ_CAM_SCAN = 102, REQ_CAM_WEB = 103;
+            private static final String AUTO_BACKUP = "auto-backup.json";
+            private WebView webView, printView; private ValueCallback<Uri[]> fileCb; private PermissionRequest webPerm;
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b); getWindow().setStatusBarColor(Color.parseColor("#065F46"));
+              FrameLayout root = new FrameLayout(this); root.setBackgroundColor(Color.parseColor("#065F46"));
+              webView = new WebView(this); webView.setBackgroundColor(Color.parseColor("#F4F6F5"));
+              root.addView(webView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+              setContentView(root);
+              root.setOnApplyWindowInsetsListener((v, ins) -> {
+                int t, bt, l, r;
+                if (Build.VERSION.SDK_INT >= 30) { android.graphics.Insets i = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime()); t = i.top; bt = i.bottom; l = i.left; r = i.right; }
+                else { t = ins.getSystemWindowInsetTop(); bt = ins.getSystemWindowInsetBottom(); l = ins.getSystemWindowInsetLeft(); r = ins.getSystemWindowInsetRight(); }
+                v.setPadding(l, t, r, bt); return ins;
+              });
+              root.requestApplyInsets();
+              WebSettings s = webView.getSettings();
+              s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setDatabaseEnabled(true);
+              s.setAllowFileAccess(true); s.setAllowContentAccess(true); s.setMediaPlaybackRequiresUserGesture(false); s.setTextZoom(100);
+              webView.addJavascriptInterface(new Bridge(), "Android");
+              webView.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
+                  String u = req.getUrl().toString(); if (u.startsWith("file:///android_asset/")) return false; openExt(u); return true;
+                }
+              });
+              webView.setWebChromeClient(new WebChromeClient() {
+                @Override public void onPermissionRequest(final PermissionRequest req) {
+                  runOnUiThread(() -> { if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) req.grant(req.getResources()); else { webPerm = req; requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM_WEB); } });
+                }
+                @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                  if (fileCb != null) fileCb.onReceiveValue(null); fileCb = cb;
+                  Intent i = new Intent(Intent.ACTION_GET_CONTENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("*/*");
+                  try { startActivityForResult(Intent.createChooser(i, "File chunein"), REQ_FILE); } catch (ActivityNotFoundException e) { fileCb = null; toast("File manager nahi mila"); return false; }
+                  return true;
+                }
+              });
+              if (b != null) webView.restoreState(b); else webView.loadUrl("file:///android_asset/index.html");
+            }
+            private void startScan() {
+              try { IntentIntegrator ii = new IntentIntegrator(this); ii.setDesiredBarcodeFormats(IntentIntegrator.ALL_CODE_TYPES); ii.setPrompt("Barcode ko box ke andar laayein"); ii.setCameraId(0); ii.setBeepEnabled(true); ii.setBarcodeImageEnabled(false); ii.setOrientationLocked(false); ii.initiateScan(); }
+              catch (Exception e) { toast("Scanner error: " + e.getMessage()); }
+            }
+            private void askCamSettings() {
+              new AlertDialog.Builder(this).setTitle("Camera Permission Band Hai").setMessage("Barcode scan karne ke liye App Settings me Camera Allow karein.").setPositiveButton("Settings Kholein", (d, w) -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null)))).setNegativeButton("Cancel", null).show();
+            }
+            @Override public void onRequestPermissionsResult(int rc, String[] p, int[] g) {
+              super.onRequestPermissionsResult(rc, p, g); boolean ok = g.length > 0 && g[0] == PackageManager.PERMISSION_GRANTED;
+              if (rc == REQ_CAM_SCAN) { if (ok) startScan(); else askCamSettings(); return; }
+              if (rc == REQ_CAM_WEB && webPerm != null) { if (ok) webPerm.grant(webPerm.getResources()); else { webPerm.deny(); askCamSettings(); } webPerm = null; }
+            }
+            @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); webView.saveState(out); }
+            @Override protected void onActivityResult(int rc, int resC, Intent d) {
+              if (rc == REQ_FILE) { if (fileCb != null) { fileCb.onReceiveValue(resC == RESULT_OK && d != null && d.getData() != null ? new Uri[]{d.getData()} : null); fileCb = null; } return; }
+              IntentResult r = IntentIntegrator.parseActivityResult(rc, resC, d);
+              if (r != null) { if (r.getContents() != null) { String c = r.getContents().replace("\\", "\\\\").replace("'", "\\'").replace("\n", "").replace("\r", ""); webView.evaluateJavascript("window.onBarcode&&window.onBarcode('" + c + "')", null); } return; }
+              super.onActivityResult(rc, resC, d);
+            }
+            @Override public void onBackPressed() {
+              webView.evaluateJavascript("window.appBack?appBack():false", v -> { if (!"true".equals(v)) new AlertDialog.Builder(this).setMessage("App band karein?").setPositiveButton("Haan", (d, w) -> finish()).setNegativeButton("Nahi", null).show(); });
+            }
+            private void openExt(String u) { try { Intent i = new Intent(u.startsWith("tel:") ? Intent.ACTION_DIAL : Intent.ACTION_VIEW, Uri.parse(u)); startActivity(i); } catch (ActivityNotFoundException e) { toast("App nahi mila"); } }
+            private void toast(String m) { runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show()); }
+            private Uri writeDl(String n, String c, String m) throws Exception {
+              byte[] bs = c.getBytes(StandardCharsets.UTF_8);
+              if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, n); v.put(MediaStore.MediaColumns.MIME_TYPE, m); v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/VinodKirana");
+                Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); if (u == null) throw new Exception("Downloads error");
+                try (OutputStream os = getContentResolver().openOutputStream(u)) { os.write(bs); } return u;
+              }
+              File d = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS); if (d == null) d = getFilesDir();
+              File f = new File(d, n); try (FileOutputStream os = new FileOutputStream(f)) { os.write(bs); } return Uri.fromFile(f);
+            }
+            class Bridge {
+              @JavascriptInterface public String saveFile(String n, String c, String m) { try { writeDl(n, c, m); return Build.VERSION.SDK_INT >= 29 ? "Downloads/VinodKirana/" + n : n; } catch (Exception e) { return "ERROR: " + e.getMessage(); } }
+              @JavascriptInterface public String shareFile(String n, String c, String m) { try { Intent i = new Intent(Intent.ACTION_SEND); if (Build.VERSION.SDK_INT >= 29) { i.setType(m); i.putExtra(Intent.EXTRA_STREAM, writeDl(n, c, m)); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); } else { writeDl(n, c, m); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, c); } i.putExtra(Intent.EXTRA_SUBJECT, n); startActivity(Intent.createChooser(i, "Backup bhejein")); return "OK"; } catch (Exception e) { return "ERROR: " + e.getMessage(); } }
+              @JavascriptInterface public void shareText(String t) { Intent i = new Intent(Intent.ACTION_SEND); i.setType("text/plain"); i.putExtra(Intent.EXTRA_TEXT, t); startActivity(Intent.createChooser(i, "Share")); }
+              @JavascriptInterface public void shareWhatsApp(String p, String t) { openExt("https://wa.me/" + (p == null ? "" : p) + "?text=" + Uri.encode(t)); }
+              @JavascriptInterface public void openUrl(String u) { runOnUiThread(() -> openExt(u)); }
+              @JavascriptInterface public void printHtml(String h, String j) { runOnUiThread(() -> { printView = new WebView(MainActivity.this); printView.setWebViewClient(new WebViewClient() { @Override public void onPageFinished(WebView v, String u) { ((PrintManager) getSystemService(Context.PRINT_SERVICE)).print(j, v.createPrintDocumentAdapter(j), new PrintAttributes.Builder().build()); } }); printView.loadDataWithBaseURL(null, h, "text/html", "UTF-8", null); }); }
+              @JavascriptInterface public void scanBarcode() { runOnUiThread(() -> { if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) startScan(); else requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM_SCAN); }); }
+              @JavascriptInterface public void writeAutoBackup(String j) { try { File tmp = new File(getFilesDir(), AUTO_BACKUP + ".tmp"); try (FileOutputStream os = new FileOutputStream(tmp)) { os.write(j.getBytes(StandardCharsets.UTF_8)); } tmp.renameTo(new File(getFilesDir(), AUTO_BACKUP)); } catch (Exception ignored) {} }
+              @JavascriptInterface public String readAutoBackup() { File f = new File(getFilesDir(), AUTO_BACKUP); if (!f.exists()) return ""; try (InputStream in = new FileInputStream(f)) { ByteArrayOutputStream bo = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n; while ((n = in.read(buf)) > 0) bo.write(buf, 0, n); return bo.toString("UTF-8"); } catch (Exception e) { return ""; } }
+            }
+          }
+          EOF
+      - name: Build Debug APK
+        run: gradle assembleDebug
+      - name: Upload VinodKirana APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: VinodKirana-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
