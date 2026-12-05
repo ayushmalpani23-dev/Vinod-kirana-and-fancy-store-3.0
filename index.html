@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#065F46">
+<title>Vinod Kirana and Fancy Store</title>
+<style>
+:root{
+  --brand:#065F46;--brand2:#047857;--brand-soft:#ECFDF5;
+  --bg:#F4F6F5;--card:#FFFFFF;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;
+  --red:#DC2626;--red-soft:#FEF2F2;--amber:#D97706;--amber-soft:#FFFBEB;
+  --blue:#2563EB;--blue-soft:#EFF6FF;--sky:#0284C7;--sky-soft:#F0F9FF;
+  --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
+.mono{font-family:ui-monospace,"JetBrains Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #CBD5E1;border-radius:12px;background:#F8FAFC;color:var(--ink);font:inherit;margin:4px 0 10px;transition:.15s border,.15s background}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px #065F4620}
+label{display:block;font-size:12px;font-weight:700;color:#475569}
+
+/* Top Header */
+header{background:linear-gradient(135deg,#064E3B,#065F46 55%,#047857);color:#fff;padding:max(env(safe-area-inset-top,0px),14px) 16px 16px;border-radius:0 0 24px 24px;box-shadow:0 6px 20px #064E3B28}
+.hdr{max-width:960px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.logo{width:42px;height:42px;border-radius:13px;background:#ffffff22;display:grid;place-items:center;flex:none}
+.brand h1{font-size:17px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:11px;color:#A7F3D0;font-weight:600;letter-spacing:.03em}
+.galla-btn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:12px;background:#ffffff20;border:1px solid #ffffff28;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;flex:none}
+.galla-btn:active{transform:scale(.96)}
+
+/* Main Canvas */
+main{max-width:960px;margin:auto;padding:14px 14px 92px}
+h2{font-size:16px;font-weight:800;margin:14px 0 10px;color:var(--ink);letter-spacing:-.01em}
+h3{font-size:15px;font-weight:800;margin:4px 0 8px}
+.muted{color:var(--muted);font-size:13px}.small{font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:0 1px 3px #0F172A0A;margin-bottom:12px}
+
+/* KPI Grid */
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;box-shadow:0 1px 3px #0F172A08;transition:.15s border,.12s transform}
+.kpi:active{transform:scale(.98)}
+.kpi small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.kpi strong{display:block;font-size:23px;font-weight:800;margin:4px 0 3px;letter-spacing:-.02em}
+.kpi .sub{font-size:12px;color:var(--muted);font-weight:600}
+.c-green{color:var(--brand2)}.c-red{color:var(--red)}.c-amber{color:var(--amber)}
+
+/* Scan Hero Strip */
+.scanbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.scanbar .ico{width:40px;height:40px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
+.scanbar b{display:block;font-size:13.5px}.scanbar span{font-size:11.5px;color:var(--muted)}
+
+/* Quick Action 4x2 Grid */
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#1E293B;box-shadow:0 1px 2px #0F172A06;transition:.12s transform}
+.tile:active{transform:scale(.96);border-color:var(--brand)}
+.t-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+
+/* 7-Day Bar Chart */
+.chart{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:146px;padding-top:18px}
+.cbar{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.cbar .val{font-size:10px;font-weight:700;color:var(--muted)}
+.cbar .stick-wrap{width:100%;max-width:34px;flex:1;display:flex;align-items:flex-end;justify-content:center}
+.cbar .stick{width:100%;border-radius:8px 8px 3px 3px;background:var(--brand);min-height:5px;transition:height .25s ease}
+.cbar.today .stick{background:#F59E0B}
+.cbar .lbl{font-size:11.5px;font-weight:600;color:var(--muted)}
+.cbar.today .lbl{color:var(--amber);font-weight:800}
+
+/* Buttons & Inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap;transition:.12s transform,.15s background}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.soft{background:var(--brand-soft);border-color:#A7F3D0;color:var(--brand)}
+.btn.wa{background:#16A34A;border-color:#16A34A;color:#fff}
+.btn.danger{background:var(--red-soft);border-color:#FECACA;color:var(--red)}
+.btn.wide{width:100%}
+.searchrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}.searchrow input{margin:0;flex:1}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{padding:7px 13px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:#475569;white-space:nowrap;flex:none}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Lists & Items */
+.item{padding:11px 0;border-bottom:1px solid #F1F5F9}.item:last-child{border-bottom:0}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.empty{text-align:center;padding:22px 10px;color:var(--muted);font-size:13px}
+.notice{padding:10px 12px;border-radius:12px;background:var(--amber-soft);border:1px solid #FDE68A;color:#92400E;font-size:12.5px;font-weight:600;margin:8px 0}
+.result{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:7px;text-align:left}
+.qty{display:flex;align-items:center;gap:5px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#F8FAFC;font-weight:800;font-size:16px;display:grid;place-items:center}
+.qty b{min-width:36px;text-align:center;font-size:14px}
+.bar{height:7px;border-radius:9px;background:#E2E8F0;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--brand);border-radius:9px}
+.billpaper{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;border:1px dashed #94A3B8;border-radius:12px;padding:13px;background:#F8FAFC}
+.billpaper table{width:100%;border-collapse:collapse}.billpaper td{padding:2.5px 0;vertical-align:top}.billpaper .r{text-align:right}
+.notegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.notebox{background:#F8FAFC;border:1px solid var(--line);border-radius:11px;padding:8px}.notebox input{margin:4px 0 0;padding:6px 8px;text-align:right;font-weight:800}
+
+/* Fixed Bottom Nav */
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffF5;border-top:1px solid var(--line);padding:6px 6px max(env(safe-area-inset-bottom,0px),8px);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;z-index:10;backdrop-filter:blur(8px)}
+footer button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;border-radius:14px;color:var(--muted);font-size:11px;font-weight:700}
+footer button.on{background:var(--brand-soft);color:var(--brand)}
+
+/* Modal & Toast */
+.hidden{display:none!important}
+#modalWrap{position:fixed;inset:0;background:#0F172A88;z-index:30;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+#modal{background:#fff;width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px 16px 24px;box-shadow:0 -8px 30px #0003}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:10px 16px;border-radius:13px;font-size:13px;font-weight:600;z-index:40;max-width:92%;text-align:center;box-shadow:0 8px 24px #0004}
+video{width:100%;border-radius:14px;background:#000}
+@media(min-width:680px){.kpis{grid-template-columns:repeat(4,1fr)}.qgrid{grid-template-columns:repeat(8,1fr)}#modalWrap{align-items:center}#modal{border-radius:20px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr">
+    <div class="brand">
+      <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg></div>
+      <div style="min-width:0">
+        <h1 id="shopTitle">Vinod Kirana and Fancy Store</h1>
+        <p id="shopSub">PRO RETAIL OS · ₹ INR</p>
+      </div>
+    </div>
+    <button class="galla-btn" onclick="go('galla')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Galla</span>
+    </button>
+  </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="home">
+  <div class="kpis">
+    <button class="kpi" onclick="go('reports')"><small>Aaj ki bikri</small><strong class="mono" id="sToday">₹0</strong><div class="sub mono" id="sTodaySub">0 bills aaj</div></button>
+    <button class="kpi" onclick="go('reports')"><small>Aaj ka munafa</small><strong class="mono c-green" id="sProfit">₹0</strong><div class="sub mono" id="sProfitSub">—</div></button>
+    <button class="kpi" onclick="go('customers')"><small>Total udhaar</small><strong class="mono c-red" id="sUdhaar">₹0</strong><div class="sub mono" id="sMonthSub">Month: ₹0</div></button>
+    <button class="kpi" onclick="go('stock')"><small>Stock alerts</small><strong class="mono" id="sAlerts">0</strong><div class="sub mono" id="sStockVal">Stock: ₹0</div></button>
+  </div>
+
+  <div class="scanbar">
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <div class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 7v10"/><path d="M12 7v10"/><path d="M16 7v10"/></svg></div>
+      <div style="min-width:0"><b>Camera Scan & Bill</b><span>Turant barcode scan karke bill banayein</span></div>
+    </div>
+    <button class="btn primary" onclick="go('billing');setTimeout(()=>scan(addByCode),120)">Scan</button>
+  </div>
+
+  <div class="qgrid">
+    <button class="tile" onclick="go('billing')"><div class="t-ico" style="background:var(--sky-soft);color:var(--sky)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg></div>Bill</button>
+    <button class="tile" onclick="go('stock')"><div class="t-ico" style="background:var(--amber-soft);color:var(--amber)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></div>Stock</button>
+    <button class="tile" onclick="go('customers')"><div class="t-ico" style="background:var(--blue-soft);color:var(--blue)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>Udhaar</button>
+    <button class="tile" onclick="go('galla')"><div class="t-ico" style="background:var(--brand-soft);color:var(--brand)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>Galla</button>
+    <button class="tile" onclick="go('suppliers')"><div class="t-ico" style="background:#FFF7ED;color:#EA580C"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></div>Suppliers</button>
+    <button class="tile" onclick="go('reports')"><div class="t-ico" style="background:#EEF2FF;color:#4F46E5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>Reports</button>
+    <button class="tile" onclick="go('maal')"><div class="t-ico" style="background:#F0FDFA;color:#0D9488"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg></div>Maal Aaya</button>
+    <button class="tile" onclick="go('settings')"><div class="t-ico" style="background:#F1F5F9;color:#475569"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></div>Settings</button>
+  </div>
+
+  <div class="card">
+    <div class="row"><h3 style="margin:0">Pichhle 7 din ki bikri</h3><span class="muted mono" id="s7Total">7 din: ₹0</span></div>
+    <div class="chart" id="chart7"></div>
+  </div>
+
+  <h2>Smart Alerts & Action</h2>
+  <div class="card" id="homeAlerts"></div>
+  <div id="backupNag"></div>
+</section>
+
+<!-- STOCK -->
+<section id="stock" class="hidden">
+  <div class="row"><h2 style="margin:4px 0 10px">Stock Inventory</h2><button class="btn primary" onclick="productForm()">+ Naya Item</button></div>
+  <div class="searchrow"><input id="pSearch" placeholder="Item ka naam, barcode ya category khojein..." oninput="renderStock()"><button class="btn soft" onclick="scan(c=>{$('pSearch').value=c;renderStock()})">Scan</button></div>
+  <div class="chips" id="stockChips"></div>
+  <div class="card" id="stockList"></div>
+</section>
+
+<!-- BILLING -->
+<section id="billing" class="hidden">
+  <h2 style="margin-top:4px">Naya Bill (POS)</h2>
+  <div class="card">
+    <div class="searchrow"><input id="bSearch" placeholder="Product naam ya barcode daalein..." oninput="renderResults()" onkeydown="if(event.key==='Enter'){event.preventDefault();enterSearch()}"><button class="btn primary" onclick="scan(addByCode)">Scan</button></div>
+    <div id="bResults"></div>
+    <div id="cartList"></div>
+  </div>
+  <div class="card hidden" id="checkout"></div>
+  <div class="row"><h2>Recent Bills</h2><button class="btn" onclick="go('reports')">Sabhi Bills ›</button></div>
+  <div class="card" id="recentBills"></div>
+</section>
+
+<!-- CUSTOMERS / UDHAAR -->
+<section id="customers" class="hidden">
+  <div class="row"><h2 style="margin:4px 0 10px">Udhaar Khata</h2><button class="btn primary" onclick="customerForm()">+ Grahak</button></div>
+  <input id="cSearch" placeholder="Grahak ka naam ya mobile khojein..." oninput="renderCustomers()">
+  <div class="chips" id="custChips"></div>
+  <div class="card" id="custList"></div>
+</section>
+
+<!-- GALLA -->
+<section id="galla" class="hidden">
+  <div class="card" style="background:linear-gradient(135deg,#064E3B,#065F46);color:#fff;border:0">
+    <div class="row">
+      <div><small style="color:#A7F3D0;font-weight:600">Abhi Galle Mein (Aaj)</small><div class="mono" id="gBal" style="font-size:28px;font-weight:800;margin-top:2px">₹0</div></div>
+      <button class="btn" style="background:#ffffff22;border-color:#ffffff33;color:#fff" onclick="editOpening()">Subah Cash</button>
+    </div>
+    <div class="row" style="margin-top:12px;padding-top:10px;border-top:1px solid #ffffff22;font-size:12px">
+      <span>Opening: <b class="mono" id="gOpen">₹0</b></span>
+      <span style="color:#A7F3D0">Aaya: <b class="mono" id="gIn">+₹0</b></span>
+      <span style="color:#FDE68A">Gaya: <b class="mono" id="gOut">-₹0</b></span>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Cash Entry & Note Counter</h3>
+    <div class="actions">
+      <button class="btn primary" style="flex:1" onclick="gallaForm('in')">+ Paisa Aaya</button>
+      <button class="btn danger" style="flex:1" onclick="gallaForm('out')">- Kharcha / Gaya</button>
+      <button class="btn soft wide" onclick="noteCounterModal()">Note Counter (Galla Milana)</button>
+    </div>
+  </div>
+  <div class="card"><h3>Aaj ka Galla Register</h3><div id="gList"></div></div>
+</section>
+
+<!-- SUPPLIERS -->
+<section id="suppliers" class="hidden">
+  <div class="row"><h2 style="margin:4px 0 10px">Suppliers / Vyapari</h2><button class="btn primary" onclick="supplierForm()">+ Supplier</button></div>
+  <div class="card" id="supList"></div>
+</section>
+
+<!-- MAAL AAYA -->
+<section id="maal" class="hidden">
+  <h2 style="margin-top:4px">Maal Aaya (Stock-In)</h2>
+  <div class="card">
+    <label>Supplier chunein (optional)</label>
+    <select id="mSup"></select>
+    <div class="searchrow" style="margin-top:6px"><input id="mSearch" placeholder="Stock-in ke liye item khojein ya scan karein..." oninput="renderMaalSearch()"><button class="btn primary" onclick="scan(maalScan)">Scan</button></div>
+    <div id="mResults"></div>
+    <div id="mList"></div>
+    <div id="mFoot" class="hidden" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+      <div class="row" style="margin-bottom:8px"><b>Kul Maal Bill</b><b class="mono" id="mTotal" style="font-size:18px">₹0</b></div>
+      <div class="formgrid"><div><label>Abhi Paid ₹</label><input id="mPaid" type="number" inputmode="decimal" min="0"></div><div><label>Mode</label><select id="mMode"><option>Cash</option><option>UPI</option><option>Credit (Baki)</option></select></div></div>
+      <button class="btn primary wide" onclick="saveMaal()">Maal Aaya Save Karein (Stock Badhayein)</button>
+    </div>
+  </div>
+</section>
+
+<!-- REPORTS -->
+<section id="reports" class="hidden">
+  <h2 style="margin-top:4px">Bikri & Munafa Reports</h2>
+  <div class="chips" id="periodChips"></div>
+  <div class="card" id="reportBox"></div>
+  <div class="card"><h3>Top Selling Items</h3><div id="topItems"></div></div>
+  <div class="card"><div class="row"><h3 style="margin:0">Kharcha (Expenses)</h3><button class="btn primary" onclick="expenseForm()">+ Kharcha</button></div><div id="expList" style="margin-top:6px"></div></div>
+  <div class="card"><h3>Sabhi Bills</h3><input id="billSearch" placeholder="Bill number ya customer khojein..." oninput="renderReports()"><div id="allBills"></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="hidden">
+  <h2 style="margin-top:4px">Dukaan Settings</h2>
+  <div class="card">
+    <label>Dukaan ka Naam</label><input id="setName">
+    <label>Address</label><textarea id="setAddr" rows="2"></textarea>
+    <div class="formgrid"><div><label>Mobile</label><input id="setPhone" type="tel"></div><div><label>GSTIN (Optional)</label><input id="setGstin" style="text-transform:uppercase"></div></div>
+    <label>UPI ID (Bill par dikhega)</label><input id="setUpi" placeholder="example@upi">
+    <label>Bill ke Neeche Message</label><input id="setFooter">
+    <button class="btn primary wide" onclick="saveSettings()">Details Save Karein</button>
+  </div>
+  <div class="card">
+    <h3>Data Backup & Sample Items</h3>
+    <p class="muted" id="backupInfo"></p>
+    <div class="actions">
+      <button class="btn primary" onclick="exportData(false)">Save Backup</button>
+      <button class="btn wa" onclick="exportData(true)">Share Backup</button>
+      <label class="btn" style="margin:0">Restore<input type="file" accept="application/json,.json,*/*" style="display:none" onchange="importData(event)"></label>
+      <button class="btn soft" onclick="loadSamples()">+ 10 Sample Items</button>
+    </div>
+  </div>
+  <div class="card"><h3 class="c-red">Reset</h3><button class="btn danger" onclick="resetAll()">Saara Data Delete Karein</button></div>
+</section>
+</main>
+
+<footer id="foot">
+  <button data-p="home" onclick="go('home')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</button>
+  <button data-p="stock" onclick="go('stock')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Stock</button>
+  <button data-p="billing" onclick="go('billing')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/></svg>Bill</button>
+  <button data-p="customers" onclick="go('customers')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>Udhaar</button>
+  <button data-p="reports" onclick="go('reports')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>Reports</button>
+</footer>
+
+<div id="modalWrap" class="hidden" onclick="if(event.target===this)closeModal()"><div id="modal"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+'use strict';
+const KEY='vinod_kirana_v1',A=window.Android||null,$=id=>document.getElementById(id);
+const r2=n=>Math.round((+n||0)*100)/100;
+const money=n=>'₹'+(+n||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:0};
+const uid=()=>Date.now()*1000+Math.floor(Math.random()*1000);
+const fmtDate=ts=>new Date(ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const fmtDT=ts=>new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayStart=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();
+const monthStart=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),1).getTime();
+const cleanPhone=m=>{let d=String(m||'').replace(/\D/g,'');if(d.length===10)d='91'+d;if(d.length===11&&d[0]==='0')d='91'+d.slice(1);return d};
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.add('hidden'),2300)}
+
+const EMPTY=()=>({v:3,shop:{name:'Vinod Kirana and Fancy Store',address:'',phone:'',gstin:'',upi:'',footer:'Dhanyavaad! Dobara zaroor aayein.'},products:[],customers:[],suppliers:[],bills:[],expenses:[],galla:[],openingCash:{},seq:{bill:0},lastBackup:0});
+function migrate(x){
+  const d=Object.assign(EMPTY(),x||{});
+  d.shop=Object.assign(EMPTY().shop,d.shop||{});
+  ['products','customers','suppliers','bills','expenses','galla'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});
+  if(!d.openingCash||typeof d.openingCash!=='object')d.openingCash={};
+  d.products.forEach(p=>{p.gst=num(p.gst);p.cost=num(p.cost);p.price=num(p.price);p.qty=num(p.qty);p.min=num(p.min);p.unit=p.unit||'pcs';p.barcode=p.barcode||'';p.category=p.category||''});
+  d.customers.forEach(c=>{c.due=num(c.due);c.history=Array.isArray(c.history)?c.history:[];c.history.forEach(h=>{if(!h.ts)h.ts=Date.parse(h.date)||Date.now()})});
+  d.suppliers.forEach(s=>{s.due=num(s.due);s.history=Array.isArray(s.history)?s.history:[]});
+  d.bills.forEach((b,i)=>{if(!b.ts)b.ts=Date.parse(b.date)||Date.now();if(!b.no)b.no=b.id||i+1;if(!b.uid)b.uid=uid()+i;b.items=(b.items||[]).map(it=>Object.assign({cost:0,gst:0,unit:''},it));if(b.total==null)b.total=0;if(b.tax==null)b.tax=0;if(b.paid==null)b.paid=b.total;if(b.due==null)b.due=0;if(!b.customerName)b.customerName=b.customer||'Walk-in'});
+  d.expenses.forEach(e=>{if(!e.id)e.id=uid();if(!e.ts)e.ts=Date.parse(e.date)||Date.now();e.amount=num(e.amount)});
+  if(!d.seq||!d.seq.bill)d.seq={bill:d.bills.reduce((m,b)=>Math.max(m,+b.no||0),0)};
+  d.v=3;return d;
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
+  if(!raw&&A&&A.readAutoBackup){try{raw=A.readAutoBackup()||null}catch(e){}}
+  try{return migrate(raw?JSON.parse(raw):null)}catch(e){return EMPTY()}
+}
+let db=load(),backupTimer=null;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Storage full! Backup lein.')}
+  if(A&&A.writeAutoBackup){clearTimeout(backupTimer);backupTimer=setTimeout(()=>{try{A.writeAutoBackup(JSON.stringify(db))}catch(e){}},400)}
+  render();
+}
+
+let page='home';
+function go(p){page=p;document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!==p));document.querySelectorAll('#foot button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));render();window.scrollTo(0,0)}
+window.appBack=function(){if(!$('modalWrap').classList.contains('hidden')){closeModal();return true}if(page!=='home'){go('home');return true}return false};
+
+let modalClose=null;
+function modal(html,onClose){$('modal').innerHTML=html;$('modalWrap').classList.remove('hidden');modalClose=onClose||null;const f=$('modal').querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),80)}
+function closeModal(){$('modalWrap').classList.add('hidden');$('modal').innerHTML='';stopCam();const c=modalClose;modalClose=null;if(c)c()}
+function confirmBox(msg,yes,fn){modal(`<h3>${esc(msg)}</h3><div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="cfY">${esc(yes||'Haan')}</button></div>`);$('cfY').onclick=()=>{closeModal();fn()}}
+function askAmount(title,def,fn,extra){modal(`<h3>${esc(title)}</h3>${extra||''}<label>Amount ₹</label><input id="amtIn" type="number" inputmode="decimal" step="0.01" min="0" value="${def??''}" autofocus><label>Note (optional)</label><input id="amtNote"><div class="actions" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="amtOk">Save</button></div>`);$('amtOk').onclick=()=>{const v=num($('amtIn').value);if(v<=0){toast('Sahi amount daalein');return}const n=$('amtNote').value.trim();closeModal();fn(r2(v),n)}}
+
+function openLink(u){if(A&&A.openUrl)A.openUrl(u);else window.open(u,'_blank')}
+function whatsapp(phone,text){const p=cleanPhone(phone);if(A&&A.shareWhatsApp)A.shareWhatsApp(p,text);else openLink((p?'https://wa.me/'+p:'https://wa.me/')+'?text='+encodeURIComponent(text))}
+function shareText(text){if(A&&A.shareText)A.shareText(text);else if(navigator.share)navigator.share({text}).catch(()=>{});else{navigator.clipboard?.writeText(text);toast('Copied')}}
+function printHtml(html,title){if(A&&A.printHtml){A.printHtml(html,title);return}const w=window.open('','_blank');if(!w){toast('Popup blocked');return}w.document.write(html);w.document.close();setTimeout(()=>w.print(),300)}
+
+let scanCb=null,camStream=null,camLoop=null;
+function scan(cb){
+  scanCb=cb;
+  if(A&&A.scanBarcode){A.scanBarcode();return}
+  modal(`<h3>Barcode Scanner</h3><div id="camBox"></div><label>Ya barcode number type karein</label><div class="searchrow"><input id="manBar" placeholder="8904043901015"><button class="btn primary" onclick="const v=$('manBar').value.trim();if(v){closeModal();window.onBarcode(v)}">OK</button></div><button class="btn wide" onclick="closeModal()">Band Karein</button>`);
+  if('BarcodeDetector' in window&&navigator.mediaDevices){
+    $('camBox').innerHTML='<video id="cam" playsinline muted style="margin-bottom:10px"></video>';
+    const det=new BarcodeDetector();
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}}).then(s=>{camStream=s;const v=$('cam');v.srcObject=s;v.play();camLoop=setInterval(async()=>{try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;closeModal();window.onBarcode(c)}}catch(e){}},320)}).catch(()=>{$('camBox').innerHTML='<p class="muted">Live camera permission nahi mili — neeche barcode type karein.</p>'});
+  }
+}
+function stopCam(){clearInterval(camLoop);camLoop=null;if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+window.onBarcode=function(code){code=String(code||'').trim();if(!code||!scanCb)return;const cb=scanCb;scanCb=null;cb(code)};
+
+/* STOCK */
+let stockFilter='all';
+const pStatus=p=>p.qty<=0?'out':(p.qty<=p.min?'low':'ok');
+const expSoon=p=>p.expiry&&(new Date(p.expiry)-dayStart())/864e5<=30;
+function productForm(id,preBar){
+  const p=db.products.find(x=>x.id===id)||{name:'',barcode:preBar||'',category:'Kirana',cost:'',price:'',gst:0,qty:10,min:5,unit:'pcs',expiry:''};
+  const units=['pcs','pkt','kg','gm','ltr','ml','bottle','box','dozen'];
+  modal(`<h3>${id?'Item Edit Karein':'Naya Item Jodein'}</h3>
+  <label>Product Naam *</label><input id="fName" value="${esc(p.name)}" placeholder="Jaise: Tata Salt 1kg" ${id?'':'autofocus'}>
+  <div class="formgrid">
+    <div><label>Barcode</label><div class="searchrow" style="margin:4px 0 10px"><input id="fBar" value="${esc(p.barcode)}"><button class="btn soft" onclick="scan(c=>{$('fBar').value=c})">Scan</button></div></div>
+    <div><label>Category</label><input id="fCat" value="${esc(p.category)}" placeholder="Kirana / Fancy"></div>
+    <div><label>Kharid Rate ₹</label><input id="fCost" type="number" inputmode="decimal" step="0.01" min="0" value="${p.cost}"></div>
+    <div><label>Bikri Rate ₹ *</label><input id="fPrice" type="number" inputmode="decimal" step="0.01" min="0" value="${p.price}"></div>
+    <div><label>Stock Qty</label><input id="fQty" type="number" inputmode="decimal" step="any" min="0" value="${p.qty}"></div>
+    <div><label>Unit</label><select id="fUnit">${units.map(u=>`<option ${u===p.unit?'selected':''}>${u}</option>`).join('')}</select></div>
+    <div><label>Low Stock Alert</label><input id="fMin" type="number" inputmode="decimal" step="any" min="0" value="${p.min}"></div>
+    <div><label>GST %</label><select id="fGst">${[0,5,12,18,28].map(g=>`<option value="${g}" ${+p.gst===g?'selected':''}>${g}%</option>`).join('')}</select></div>
+  </div>
+  <label>Expiry Date (Optional)</label><input id="fExp" type="date" value="${esc(p.expiry||'')}">
+  <div class="actions" style="justify-content:flex-end">${id?`<button class="btn danger" onclick="deleteProduct(${id})">Delete</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveProduct(${id||0})">Save</button></div>`);
+}
+function saveProduct(id){
+  const name=$('fName').value.trim(),price=num($('fPrice').value),qty=num($('fQty').value),min=num($('fMin').value),bar=$('fBar').value.trim();
+  if(!name||price<=0){toast('Naam aur sahi bikri rate daalein');return}
+  if(bar&&db.products.some(x=>x.barcode===bar&&x.id!==id)){toast('Yeh barcode pehle se exist karta hai');return}
+  const data={name,barcode:bar,category:$('fCat').value.trim()||'Kirana',cost:r2(num($('fCost').value)),price:r2(price),qty,min,unit:$('fUnit').value,gst:num($('fGst').value),expiry:$('fExp').value};
+  if(id)Object.assign(db.products.find(x=>x.id===id),data);else db.products.push(Object.assign({id:uid()},data));
+  closeModal();save();toast('Item save ho gaya ✓');
+}
+function deleteProduct(id){confirmBox('Yeh item delete karein?','Delete',()=>{db.products=db.products.filter(p=>p.id!==id);save()})}
+function stockIn(id){const p=db.products.find(x=>x.id===id);modal(`<h3>Stock Add: ${esc(p.name)}</h3><p class="muted">Abhi: ${p.qty} ${esc(p.unit)}</p><label>Kitna maal aaya?</label><input id="siQ" type="number" inputmode="decimal" step="any" min="0" autofocus><label>Naya Kharid Rate ₹ (optional)</label><input id="siC" type="number" inputmode="decimal" step="0.01" placeholder="${p.cost}"><div class="actions" style="justify-content:flex-end"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="siOk">Add</button></div>`);$('siOk').onclick=()=>{const q=num($('siQ').value);if(q<=0)return;p.qty=r2(p.qty+q);const c=num($('siC').value);if(c>0)p.cost=r2(c);closeModal();save();toast('Stock update ho gaya ✓')}}
+function renderStock(){
+  const low=db.products.filter(p=>pStatus(p)!=='ok').length,exp=db.products.filter(expSoon).length;
+  $('stockChips').innerHTML=[['all',`Sabhi (${db.products.length})`],['low',`Kam/Khatam (${low})`],['exp',`Expiry (${exp})`]].map(([k,t])=>`<button class="chip ${stockFilter===k?'on':''}" onclick="stockFilter='${k}';renderStock()">${t}</button>`).join('')+(low?'<button class="chip" onclick="orderListShare()">Order Share</button>':'');
+  const q=$('pSearch').value.trim().toLowerCase();
+  let arr=db.products.filter(p=>(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(q));
+  if(stockFilter==='low')arr=arr.filter(p=>pStatus(p)!=='ok');if(stockFilter==='exp')arr=arr.filter(expSoon);
+  arr.sort((a,b)=>a.name.localeCompare(b.name));
+  $('stockList').innerHTML=arr.length?arr.map(p=>{const st=pStatus(p);return`<div class="item"><div class="row"><b>${esc(p.name)}</b><span class="mono ${st==='out'?'c-red':st==='low'?'c-amber':'c-green'}" style="font-size:12px;font-weight:800">${p.qty} ${esc(p.unit)}</span></div>
+  <div class="muted small mono">Bikri ${money(p.price)}${p.cost?' · Kharid '+money(p.cost):''}${p.barcode?' · '+esc(p.barcode):''}${p.expiry?' · Exp '+esc(p.expiry):''}</div>
+  <div class="actions"><button class="btn soft" onclick="stockIn(${p.id})">+ Stock</button><button class="btn" onclick="productForm(${p.id})">Edit</button></div></div>`}).join(''):`<div class="empty">${db.products.length?'Koi item nahi mila':'Stock khali hai — "+ Naya Item" ya Settings se Sample Items add karein.'}</div>`;
+}
+function orderListShare(){const low=db.products.filter(p=>pStatus(p)!=='ok');if(!low.length)return;shareText(`*${db.shop.name}* — Order List\n\n`+low.map((p,i)=>`${i+1}. ${p.name} (abhi ${p.qty} ${p.unit})`).join('\n'))}
+
+/* BILLING */
+let cart=[],billOpts={gst:false,discount:0,customerId:0,received:null,mode:'Cash'};
+const findByCode=c=>{c=String(c).trim().toLowerCase();return db.products.find(p=>p.barcode&&p.barcode.toLowerCase()===c)||db.products.find(p=>p.name.toLowerCase()===c)};
+function addByCode(c){const p=findByCode(c);if(p)addToCart(p.id);else{toast('Naya barcode — item details bharein');productForm(0,c)}}
+function enterSearch(){const v=$('bSearch').value.trim();if(!v)return;const p=findByCode(v);if(p){addToCart(p.id);return}const r=searchProducts(v);if(r.length===1)addToCart(r[0].id)}
+const searchProducts=q=>{q=q.toLowerCase();return db.products.filter(p=>(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(q)).slice(0,8)};
+function renderResults(){const q=$('bSearch').value.trim();$('bResults').innerHTML=q?(searchProducts(q).map(p=>`<button class="result" onclick="addToCart(${p.id})"><span><b>${esc(p.name)}</b><br><span class="muted small mono">${p.qty} ${esc(p.unit)} stock</span></span><b class="mono c-green">${money(p.price)} +</b></button>`).join('')||'<div class="muted small">Koi item nahi mila</div>'):''}
+function addToCart(pid){const p=db.products.find(x=>x.id===pid);if(!p)return;const l=cart.find(c=>c.pid===pid);if(l){if(l.qty+1>p.qty){toast('Stock sirf '+p.qty);return}l.qty=r2(l.qty+1)}else{if(p.qty<=0){toast(p.name+' ka stock 0 hai');return}cart.push({pid,name:p.name,price:p.price,cost:p.cost,gst:p.gst,unit:p.unit,qty:Math.min(1,p.qty)})}$('bSearch').value='';renderResults();renderCart();toast(p.name+' bill mein juda')}
+function cartQty(i,d){const l=cart[i],p=db.products.find(x=>x.id===l.pid),n=r2(l.qty+d);if(n<=0)cart.splice(i,1);else if(p&&n>p.qty){toast('Stock sirf '+p.qty);return}else l.qty=n;renderCart()}
+function cartSet(i){const l=cart[i],p=db.products.find(x=>x.id===l.pid);modal(`<h3>${esc(l.name)}</h3><div class="formgrid"><div><label>Qty (${esc(l.unit)})</label><input id="csQ" type="number" inputmode="decimal" step="any" value="${l.qty}" autofocus></div><div><label>Rate ₹</label><input id="csP" type="number" inputmode="decimal" step="0.01" value="${l.price}"></div></div><div class="actions" style="justify-content:flex-end"><button class="btn danger" onclick="cart.splice(${i},1);closeModal();renderCart()">Remove</button><button class="btn primary" id="csOk">OK</button></div>`);$('csOk').onclick=()=>{const q=num($('csQ').value),pr=num($('csP').value);if(q<=0||pr<0)return;if(p&&q>p.qty){toast('Stock sirf '+p.qty);return}l.qty=r2(q);l.price=r2(pr);closeModal();renderCart()}}
+function calc(items,discount,gst){const sub=r2(items.reduce((a,l)=>a+l.qty*l.price,0)),disc=Math.min(Math.max(num(discount),0),sub),ratio=sub?(sub-disc)/sub:1;let tax=0,taxable=0,profit=0;items.forEach(l=>{const amt=l.qty*l.price*ratio,rate=gst?num(l.gst):0,base=amt/(1+rate/100);tax+=amt-base;taxable+=base;profit+=(gst?base:amt)-l.qty*num(l.cost)});const net=sub-disc,total=Math.round(net);return{sub,disc:r2(disc),taxable:r2(taxable),tax:r2(tax),roundOff:r2(total-net),total,profit:r2(profit)}}
+function renderCart(){
+  $('cartList').innerHTML=cart.length?cart.map((l,i)=>`<div class="item row"><div style="flex:1;min-width:0" onclick="cartSet(${i})"><b>${esc(l.name)}</b><div class="muted small mono">${money(l.price)} × ${l.qty} ${esc(l.unit)} = <b>${money(r2(l.price*l.qty))}</b></div></div><div class="qty"><button onclick="cartQty(${i},-1)">−</button><b class="mono" onclick="cartSet(${i})">${l.qty}</b><button onclick="cartQty(${i},1)">+</button></div></div>`).join(''):'<div class="empty">Item search karein ya camera se barcode scan karein</div>';
+  const c=calc(cart,billOpts.discount,billOpts.gst),cust=db.customers.find(x=>x.id===billOpts.customerId),rec=billOpts.received==null?c.total:billOpts.received;
+  $('checkout').classList.toggle('hidden',!cart.length);
+  $('checkout').innerHTML=cart.length?`<div class="formgrid"><div><label>Grahak</label><select onchange="billOpts.customerId=+this.value;renderCart()"><option value="0">Walk-in (Nakad)</option>${db.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(x=>`<option value="${x.id}" ${x.id===billOpts.customerId?'selected':''}>${esc(x.name)}${x.due?' (Baki '+money(x.due)+')':''}</option>`).join('')}</select></div><div><label>Discount ₹</label><input type="number" inputmode="decimal" min="0" value="${billOpts.discount||''}" onchange="billOpts.discount=num(this.value);renderCart()"></div></div>
+  <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><input type="checkbox" style="width:auto;margin:0" ${billOpts.gst?'checked':''} onchange="billOpts.gst=this.checked;renderCart()"> GST Tax Invoice</label>
+  <div class="row" style="font-size:19px;margin:6px 0"><b>Kul Bill</b><b class="mono">${money(c.total)}</b></div>
+  <div class="formgrid"><div><label>Payment Mode</label><select onchange="billOpts.mode=this.value">${['Cash','UPI','Card'].map(m=>`<option ${m===billOpts.mode?'selected':''}>${m}</option>`).join('')}</select></div><div><label>Mila (Received) ₹</label><input type="number" inputmode="decimal" min="0" value="${rec}" onchange="billOpts.received=num(this.value);renderCart()"></div></div>
+  ${rec<c.total?(cust?`<div class="notice">${money(r2(c.total-rec))} ${esc(cust.name)} ke udhaar mein judega</div>`:'<div class="notice">Udhaar ke liye grahak select karein</div>'):rec>c.total?`<div class="notice" style="background:var(--brand-soft);border-color:#A7F3D0;color:var(--brand)">Wapas Dena (Change): <b class="mono">${money(r2(rec-c.total))}</b></div>`:''}
+  <div class="actions"><button class="btn" onclick="cart=[];billOpts.discount=0;billOpts.received=null;renderCart()">Clear</button><button class="btn primary" style="flex:1" onclick="finishBill()">Save Bill ✓</button></div>`:'';
+}
+function finishBill(){
+  if(!cart.length)return;
+  for(const l of cart){const p=db.products.find(x=>x.id===l.pid);if(!p||l.qty>p.qty){toast(l.name+' stock kam hai');return}}
+  const c=calc(cart,billOpts.discount,billOpts.gst),rec=billOpts.received==null?c.total:Math.max(0,billOpts.received),paid=Math.min(rec,c.total),due=r2(c.total-paid),cust=db.customers.find(x=>x.id===billOpts.customerId);
+  if(due>0&&!cust){toast('Udhaar ke liye grahak chunein');return}
+  db.seq.bill=(db.seq.bill||0)+1;
+  const bill={uid:uid(),no:db.seq.bill,ts:Date.now(),items:cart.map(l=>({...l})),gst:billOpts.gst,sub:c.sub,discount:c.disc,taxable:c.taxable,tax:c.tax,roundOff:c.roundOff,total:c.total,profit:c.profit,paid,due,mode:due>0?(paid>0?billOpts.mode+' + Udhaar':'Udhaar'):billOpts.mode,customerId:cust?cust.id:0,customerName:cust?cust.name:'Walk-in',customerMobile:cust?cust.mobile:''};
+  cart.forEach(l=>{const p=db.products.find(x=>x.id===l.pid);p.qty=r2(p.qty-l.qty)});
+  if(cust&&due>0){cust.due=r2(cust.due+due);cust.history.push({type:'Udhaar',amount:due,ts:bill.ts,note:`Bill #${bill.no}`})}
+  if(billOpts.mode==='Cash'&&paid>0){db.galla.push({id:uid(),date:dayKey(),ts:bill.ts,type:'in',amount:paid,note:`Cash Bill #${bill.no}`,auto:1})}
+  db.bills.push(bill);cart=[];billOpts={gst:billOpts.gst,discount:0,customerId:0,received:null,mode:'Cash'};save();viewBill(bill.uid);
+}
+function billHtml(b,forPrint){
+  const s=db.shop,body=`<div style="text-align:center"><b style="font-size:15px">${esc(s.name)}</b>${s.address?'<br>'+esc(s.address):''}${s.phone?'<br>Mob: '+esc(s.phone):''}${b.gst&&s.gstin?'<br>GSTIN: '+esc(s.gstin):''}<br><b>${b.gst?'TAX INVOICE':'BILL / CASH MEMO'}</b></div><hr>
+  <table><tr><td>Bill #${b.no}</td><td class="r">${fmtDT(b.ts)}</td></tr><tr><td colspan="2">Customer: ${esc(b.customerName)}</td></tr></table><hr>
+  <table><tr><td><b>Item</b></td><td class="r"><b>Qty×Rate</b></td><td class="r"><b>Amt</b></td></tr>${b.items.map(l=>`<tr><td>${esc(l.name)}</td><td class="r">${l.qty}×${r2(l.price)}</td><td class="r">${r2(l.qty*l.price).toFixed(2)}</td></tr>`).join('')}</table><hr>
+  <table><tr><td>Subtotal</td><td class="r">${b.sub.toFixed(2)}</td></tr>${b.discount?`<tr><td>Discount</td><td class="r">-${b.discount.toFixed(2)}</td></tr>`:''}${b.gst?`<tr><td>GST Included</td><td class="r">${b.tax.toFixed(2)}</td></tr>`:''}<tr><td><b>TOTAL</b></td><td class="r"><b>₹${b.total.toFixed(2)}</b></td></tr><tr><td>Paid (${esc(b.mode)})</td><td class="r">${b.paid.toFixed(2)}</td></tr>${b.due?`<tr><td><b>Udhaar</b></td><td class="r"><b>${b.due.toFixed(2)}</b></td></tr>`:''}</table><hr><div style="text-align:center">${s.upi?'UPI: '+esc(s.upi)+'<br>':''}${esc(s.footer||'')}</div>`;
+  return forPrint?`<!doctype html><html><head><meta charset="utf-8"><style>body{font-family:monospace;font-size:12px;max-width:320px;margin:0 auto;padding:8px}table{width:100%;border-collapse:collapse}.r{text-align:right}hr{border:0;border-top:1px dashed #000}</style></head><body>${body}</body></html>`:`<div class="billpaper">${body}</div>`;
+}
+const billText=b=>`*${db.shop.name}*\nBill #${b.no} · ${fmtDT(b.ts)}\n`+b.items.map(l=>`${l.name}: ${l.qty}×₹${r2(l.price)} = ₹${r2(l.qty*l.price)}`).join('\n')+`\n\n*Total: ₹${b.total}* (${b.mode})${b.due?'\nUdhaar: ₹'+b.due:''}${db.shop.upi?'\nUPI: '+db.shop.upi:''}`;
+function viewBill(u){const b=db.bills.find(x=>x.uid===u);if(!b)return;modal(`${billHtml(b)}<div class="actions"><button class="btn primary" onclick="printHtml(billHtml(db.bills.find(x=>x.uid===${u}),true),'Bill-${b.no}')">Print / PDF</button><button class="btn wa" onclick="const b=db.bills.find(x=>x.uid===${u});if(b.customerMobile)whatsapp(b.customerMobile,billText(b));else shareText(billText(b))">WhatsApp</button><button class="btn" onclick="closeModal()">Close</button><button class="btn danger" onclick="cancelBill(${u})">Cancel</button></div>`)}
+function cancelBill(u){const b=db.bills.find(x=>x.uid===u);confirmBox(`Bill #${b.no} cancel karein? Stock wapas jud jayega.`,'Cancel Bill',()=>{b.items.forEach(l=>{const p=db.products.find(x=>x.id===l.pid);if(p)p.qty=r2(p.qty+l.qty)});const c=db.customers.find(x=>x.id===b.customerId);if(c&&b.due){c.due=r2(Math.max(0,c.due-b.due));c.history.push({type:'Bill Cancel',amount:b.due,ts:Date.now(),note:`Bill #${b.no}`})}db.bills=db.bills.filter(x=>x.uid!==u);save();toast('Bill cancel ho gaya')})}
+const billRow=b=>`<div class="item row" onclick="viewBill(${b.uid})"><div><b>#${b.no} · ${esc(b.customerName)}</b><div class="muted small">${fmtDT(b.ts)} · ${esc(b.mode)}</div></div><div style="text-align:right"><b class="mono">${money(b.total)}</b>${b.due?`<div class="c-red small mono">udhaar ${money(b.due)}</div>`:''}</div></div>`;
+
+/* CUSTOMERS / UDHAAR */
+let custFilter='all';
+function customerForm(id){const c=db.customers.find(x=>x.id===id)||{name:'',mobile:'',address:''};modal(`<h3>${id?'Grahak Edit':'Naya Grahak'}</h3><label>Naam *</label><input id="cfN" value="${esc(c.name)}" autofocus><label>Mobile</label><input id="cfM" type="tel" value="${esc(c.mobile)}"><label>Address</label><input id="cfA" value="${esc(c.address)}">${id?'':'<label>Purana Udhaar ₹</label><input id="cfD" type="number" inputmode="decimal" min="0" value="0">'}<div class="actions" style="justify-content:flex-end">${id?`<button class="btn danger" onclick="deleteCustomer(${id})">Delete</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="saveCustomer(${id||0})">Save</button></div>`)}
+function saveCustomer(id){const name=$('cfN').value.trim(),mobile=$('cfM').value.trim(),address=$('cfA').value.trim();if(!name){toast('Naam daalein');return}if(id)Object.assign(db.customers.find(x=>x.id===id),{name,mobile,address});else{const d=r2(num($('cfD').value));db.customers.push({id:uid(),name,mobile,address,due:d,history:d?[{type:'Opening Udhaar',amount:d,ts:Date.now(),note:''}]:[]})}closeModal();save();toast('Grahak saved ✓')}
+function deleteCustomer(id){const c=db.customers.find(x=>x.id===id);if(c.due>0){toast('Pehle udhaar clear karein');return}confirmBox('Delete karein?','Delete',()=>{db.customers=db.customers.filter(x=>x.id!==id);save()})}
+function receivePayment(id){const c=db.customers.find(x=>x.id===id);askAmount(`${c.name} — Payment Mila`,c.due||'',(v,n)=>{c.due=r2(Math.max(0,c.due-v));c.history.push({type:'Payment Mila',amount:v,ts:Date.now(),note:n});db.galla.push({id:uid(),date:dayKey(),ts:Date.now(),type:'in',amount:v,note:`Udhaar Jama: ${c.name}`,auto:1});save();toast('Payment jama ho gaya ✓');custDetail(id)},`<p class="muted">Baaki: <b class="c-red mono">${money(c.due)}</b></p>`)}
+function addUdhaar(id){const c=db.customers.find(x=>x.id===id);askAmount(`${c.name} — Udhaar Diya`,'',(v,n)=>{c.due=r2(c.due+v);c.history.push({type:'Udhaar',amount:v,ts:Date.now(),note:n});save();custDetail(id)})}
+function remind(id){const c=db.customers.find(x=>x.id===id);if(!c.mobile){toast('Mobile number nahi hai');return}whatsapp(c.mobile,`Namaste ${c.name} ji,\n${db.shop.name} par aapka udhaar *${money(c.due)}* baki hai. Kripya jaldi payment karein.${db.shop.upi?'\nUPI: '+db.shop.upi:''}\nDhanyavaad!`)}
+function custDetail(id){const c=db.customers.find(x=>x.id===id);if(!c)return;modal(`<div class="row"><h3 style="margin:0">${esc(c.name)}</h3><button class="btn" onclick="customerForm(${id})">Edit</button></div><div class="muted small">${esc(c.mobile||'No mobile')}</div><div class="row" style="margin:12px 0"><span>Kul Udhaar Baki</span><b class="mono ${c.due?'c-red':'c-green'}" style="font-size:22px">${money(c.due)}</b></div><div class="actions"><button class="btn primary" onclick="receivePayment(${id})">Payment Mila</button><button class="btn danger" onclick="addUdhaar(${id})">+ Udhaar</button>${c.mobile?`<button class="btn" onclick="openLink('tel:${esc(c.mobile)}')">Call</button>`:''}${c.mobile&&c.due?`<button class="btn wa" onclick="remind(${id})">Reminder</button>`:''}</div><h3 style="margin-top:14px">History</h3>${c.history.slice().reverse().map(x=>`<div class="item row"><div><b>${esc(x.type)}</b><div class="muted small">${fmtDT(x.ts)}${x.note?' · '+esc(x.note):''}</div></div><b class="mono ${/payment|cancel/i.test(x.type)?'c-green':'c-red'}">${/payment|cancel/i.test(x.type)?'-':'+'}${money(x.amount)}</b></div>`).join('')||'<div class="empty">Koi entry nahi</div>'}`)}
+function renderCustomers(){const q=$('cSearch').value.trim().toLowerCase(),wd=db.customers.filter(c=>c.due>0).length;$('custChips').innerHTML=[['all',`Sabhi (${db.customers.length})`],['due',`Baki Wale (${wd})`]].map(([k,t])=>`<button class="chip ${custFilter===k?'on':''}" onclick="custFilter='${k}';renderCustomers()">${t}</button>`).join('');let arr=db.customers.filter(c=>(c.name+' '+c.mobile).toLowerCase().includes(q));if(custFilter==='due')arr=arr.filter(c=>c.due>0);arr.sort((a,b)=>b.due-a.due);$('custList').innerHTML=arr.length?arr.map(c=>`<div class="item row" onclick="custDetail(${c.id})"><div><b>${esc(c.name)}</b><div class="muted small">${esc(c.mobile||'No mobile')}</div></div><b class="mono ${c.due?'c-red':'c-green'}">${money(c.due)}</b></div>`).join(''):'<div class="empty">Koi grahak nahi mila</div>'}
+
+/* GALLA */
+function editOpening(){const k=dayKey();askAmount('Subah ka Opening Cash',db.openingCash[k]||0,v=>{db.openingCash[k]=v;save();toast('Opening cash saved ✓')})}
+function gallaForm(type){askAmount(type==='in'?'Galle Mein Paisa Aaya (+)':'Kharcha / Cash Gaya (-)', '', (v,n)=>{db.galla.push({id:uid(),date:dayKey(),ts:Date.now(),type,amount:v,note:n||(type==='in'?'Cash Aaya':'Kharcha')});save();toast('Entry saved ✓')})}
+function noteCounterModal(){
+  const denoms=[500,200,100,50,20,10,5,2,1],k=dayKey(),open=num(db.openingCash[k]),ents=db.galla.filter(e=>e.date===k),exp=r2(open+ents.filter(e=>e.type==='in').reduce((s,e)=>s+e.amount,0)-ents.filter(e=>e.type==='out').reduce((s,e)=>s+e.amount,0));
+  modal(`<h3>Galla Milana (Note Counter)</h3><div class="notegrid">${denoms.map(d=>`<div class="notebox"><label>₹${d} ×</label><input type="number" min="0" id="nc_${d}" oninput="calcNotes(${exp})" placeholder="0"></div>`).join('')}</div><div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)" id="ncRes">Hisab: <b class="mono">${money(exp)}</b> · Asli Cash: <b class="mono">₹0</b></div><button class="btn wide" style="margin-top:10px" onclick="closeModal()">Band Karein</button>`);
+}
+window.calcNotes=function(exp){const d=[500,200,100,50,20,10,5,2,1],tot=d.reduce((s,x)=>s+num($('nc_'+x).value)*x,0),diff=r2(tot-exp);$('ncRes').innerHTML=`Asli Cash: <b class="mono">${money(tot)}</b> · Hisab: <b class="mono">${money(exp)}</b><br>Fark: <b class="mono ${diff===0?'c-green':diff>0?'c-amber':'c-red'}">${diff===0?'MATCH ✓':(diff>0?'+'+money(diff)+' Zyada':money(diff)+' Kam')}</b>`};
+function renderGalla(){const k=dayKey(),open=num(db.openingCash[k]),ents=db.galla.filter(e=>e.date===k),ti=ents.filter(e=>e.type==='in').reduce((s,e)=>s+e.amount,0),to=ents.filter(e=>e.type==='out').reduce((s,e)=>s+e.amount,0);$('gOpen').textContent=money(open);$('gIn').textContent='+'+money(r2(ti));$('gOut').textContent='-'+money(r2(to));$('gBal').textContent=money(r2(open+ti-to));$('gList').innerHTML=ents.length?ents.slice().reverse().map(e=>`<div class="item row"><div><b>${esc(e.note)}</b><div class="muted small">${fmtDT(e.ts)}</div></div><b class="mono ${e.type==='in'?'c-green':'c-red'}">${e.type==='in'?'+':'-'}${money(e.amount)}</b></div>`).join(''):'<div class="empty">Aaj koi cash entry nahi</div>'}
+
+/* SUPPLIERS & MAAL AAYA */
+function supplierForm(id){const s=db.suppliers.find(x=>x.id===id)||{name:'',mobile:'',due:0};modal(`<h3>${id?'Supplier Edit':'Naya Supplier'}</h3><label>Naam *</label><input id="sfN" value="${esc(s.name)}" autofocus><label>Mobile</label><input id="sfM" type="tel" value="${esc(s.mobile)}">${id?'':'<label>Dena Baki ₹</label><input id="sfD" type="number" inputmode="decimal" min="0" value="0">'}<div class="actions" style="justify-content:flex-end">${id?`<button class="btn danger" onclick="db.suppliers=db.suppliers.filter(x=>x.id!==${id});closeModal();save()">Delete</button>`:''}<button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" onclick="const n=$('sfN').value.trim();if(!n)return;if(${id||0})Object.assign(db.suppliers.find(x=>x.id===${id||0}),{name:n,mobile:$('sfM').value.trim()});else db.suppliers.push({id:uid(),name:n,mobile:$('sfM').value.trim(),due:r2(num($('sfD').value)),history:[]});closeModal();save()">Save</button></div>`)}
+function supPay(id){const s=db.suppliers.find(x=>x.id===id);askAmount(`${s.name} ko Payment Diya`,s.due||'',(v,n)=>{s.due=r2(Math.max(0,s.due-v));s.history.push({type:'Payment',amount:v,ts:Date.now(),note:n});db.galla.push({id:uid(),date:dayKey(),ts:Date.now(),type:'out',amount:v,note:`Supplier: ${s.name}`,auto:1});save();toast('Payment saved ✓')})}
+function renderSuppliers(){$('supList').innerHTML=db.suppliers.length?db.suppliers.map(s=>`<div class="item"><div class="row"><b>${esc(s.name)}</b><b class="mono ${s.due?'c-amber':'c-green'}">${money(s.due)}</b></div><div class="muted small">${esc(s.mobile||'No mobile')} · dena baki</div><div class="actions"><button class="btn primary" onclick="supPay(${s.id})">Payment Diya</button><button class="btn" onclick="supplierForm(${s.id})">Edit</button></div></div>`).join(''):'<div class="empty">Koi supplier nahi juda</div>'}
+
+let maalCart=[];
+function maalScan(c){const p=findByCode(c);if(p)addMaalItem(p.id);else{toast('Naya item — pehle Stock mein jodein');productForm(0,c)}}
+function renderMaalSearch(){const q=$('mSearch').value.trim();$('mResults').innerHTML=q?searchProducts(q).map(p=>`<button class="result" onclick="addMaalItem(${p.id})"><span><b>${esc(p.name)}</b><br><span class="muted small">Abhi: ${p.qty} ${esc(p.unit)}</span></span><b class="c-green">+ Add</b></button>`).join(''):''}
+function addMaalItem(pid){const p=db.products.find(x=>x.id===pid);if(!p)return;const ex=maalCart.find(x=>x.pid===pid);if(ex)ex.qty+=10;else maalCart.push({pid,name:p.name,qty:10,cost:p.cost||p.price});$('mSearch').value='';renderMaalSearch();renderMaal()}
+function renderMaal(){
+  $('mSup').innerHTML='<option value="0">-- Mandi / Cash Purchase --</option>'+db.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  $('mList').innerHTML=maalCart.length?maalCart.map((it,i)=>`<div class="item"><div class="row"><b>${esc(it.name)}</b><button class="c-red" onclick="maalCart.splice(${i},1);renderMaal()">✕</button></div><div class="formgrid" style="margin-top:4px"><div><label>Qty</label><input type="number" value="${it.qty}" onchange="maalCart[${i}].qty=num(this.value);renderMaal()"></div><div><label>Kharid Rate ₹</label><input type="number" value="${it.cost}" onchange="maalCart[${i}].cost=num(this.value);renderMaal()"></div></div></div>`).join(''):'<div class="empty">Item scan ya search karke jodein</div>';
+  const tot=r2(maalCart.reduce((s,i)=>s+i.qty*i.cost,0));$('mTotal').textContent=money(tot);$('mFoot').classList.toggle('hidden',!maalCart.length);if(maalCart.length&&!$('mPaid').value)$('mPaid').value=tot;
+}
+function saveMaal(){
+  if(!maalCart.length)return;
+  const tot=r2(maalCart.reduce((s,i)=>s+i.qty*i.cost,0)),mode=$('mMode').value,paid=mode.startsWith('Credit')?0:Math.min(tot,num($('mPaid').value)),due=r2(tot-paid),sid=+$('mSup').value;
+  maalCart.forEach(it=>{const p=db.products.find(x=>x.id===it.pid);if(p){p.qty=r2(p.qty+it.qty);if(it.cost>0)p.cost=r2(it.cost)}});
+  if(sid&&due>0){const s=db.suppliers.find(x=>x.id===sid);if(s)s.due=r2(s.due+due)}
+  if(mode==='Cash'&&paid>0){db.galla.push({id:uid(),date:dayKey(),ts:Date.now(),type:'out',amount:paid,note:'Maal Kharid',auto:1})}
+  maalCart=[];$('mPaid').value='';save();toast('Maal Aaya save ho gaya aur stock badh gaya ✓');
+}
+
+/* REPORTS */
+let period='today';
+function periodRange(){const now=Date.now();if(period==='today')return[dayStart(),now];if(period==='yday')return[dayStart()-864e5,dayStart()-1];if(period==='7d')return[dayStart()-6*864e5,now];if(period==='month')return[monthStart(),now];return[0,now]}
+function renderReports(){
+  $('periodChips').innerHTML=[['today','Aaj'],['yday','Kal'],['7d','7 Din'],['month','Is Mahine'],['all','Sabhi']].map(([k,t])=>`<button class="chip ${period===k?'on':''}" onclick="period='${k}';renderReports()">${t}</button>`).join('');
+  const[a,z]=periodRange(),bills=db.bills.filter(b=>b.ts>=a&&b.ts<=z),exps=db.expenses.filter(e=>e.ts>=a&&e.ts<=z);
+  const sales=bills.reduce((s,b)=>s+b.total,0),gp=bills.reduce((s,b)=>s+(b.profit||0),0),ex=exps.reduce((s,e)=>s+e.amount,0),udh=bills.reduce((s,b)=>s+b.due,0);
+  $('reportBox').innerHTML=`<div class="item row"><span>Kul Bikri (${bills.length} bills)</span><b class="mono">${money(r2(sales))}</b></div><div class="item row"><span>Udhaar Bikri</span><b class="mono c-red">${money(r2(udh))}</b></div><div class="item row"><span>Gross Munafa</span><b class="mono c-green">${money(r2(gp))}</b></div><div class="item row"><span>Kharcha</span><b class="mono c-red">-${money(r2(ex))}</b></div><div class="item row"><b>Net Munafa</b><b class="mono ${gp-ex>=0?'c-green':'c-red'}" style="font-size:18px">${money(r2(gp-ex))}</b></div>`;
+  const agg={};bills.forEach(b=>b.items.forEach(l=>{agg[l.name]=agg[l.name]||{q:0,amt:0,unit:l.unit};agg[l.name].q+=l.qty;agg[l.name].amt+=l.qty*l.price}));
+  const top=Object.entries(agg).sort((x,y)=>y[1].amt-x[1].amt).slice(0,6),mx=top.length?top[0][1].amt:1;
+  $('topItems').innerHTML=top.length?top.map(([n,v])=>`<div class="item"><div class="row small"><span>${esc(n)} · ${r2(v.q)} ${esc(v.unit)}</span><b class="mono">${money(r2(v.amt))}</b></div><div class="bar"><i style="width:${Math.max(6,v.amt/mx*100)}%"></i></div></div>`).join(''):'<div class="empty">Koi bikri nahi</div>';
+  $('expList').innerHTML=exps.length?exps.slice().reverse().map(e=>`<div class="item row"><div><b>${esc(e.note)}</b><div class="muted small">${fmtDate(e.ts)}</div></div><b class="mono c-red">${money(e.amount)}</b></div>`).join(''):'<div class="empty">Koi kharcha nahi</div>';
+  const q=$('billSearch').value.trim().toLowerCase(),list=(q?db.bills.filter(b=>(String(b.no)+' '+b.customerName).toLowerCase().includes(q)):bills).slice().reverse().slice(0,80);
+  $('allBills').innerHTML=list.length?list.map(billRow).join(''):'<div class="empty">Koi bill nahi</div>';
+}
+function expenseForm(){askAmount('Naya Kharcha Jodein','', (v,n)=>{db.expenses.push({id:uid(),note:n||'Kharcha',amount:v,ts:Date.now()});db.galla.push({id:uid(),date:dayKey(),ts:Date.now(),type:'out',amount:v,note:n||'Kharcha',auto:1});save();toast('Kharcha save ho gaya ✓')})}
+
+/* SETTINGS & SAMPLES */
+function fillSettings(){const s=db.shop;$('setName').value=s.name;$('setAddr').value=s.address;$('setPhone').value=s.phone;$('setGstin').value=s.gstin;$('setUpi').value=s.upi;$('setFooter').value=s.footer;$('backupInfo').innerHTML=`${db.products.length} items · ${db.customers.length} customers · ${db.bills.length} bills`}
+function saveSettings(){Object.assign(db.shop,{name:$('setName').value.trim()||'Vinod Kirana and Fancy Store',address:$('setAddr').value.trim(),phone:$('setPhone').value.trim(),gstin:$('setGstin').value.trim().toUpperCase(),upi:$('setUpi').value.trim(),footer:$('setFooter').value.trim()});save();toast('Settings save ho gayi ✓')}
+function loadSamples(){
+  const list=[['Tata Salt 1kg','8904043901015','Kirana',23,28,24,'pkt'],['Fortune Mustard Oil 1L','8906007280141','Kirana',148,165,10,'ltr'],['Aashirvaad Atta 5kg','8901725113001','Kirana',215,240,8,'pkt'],['Maggi Noodles 70g','8901058000290','Snacks',12,14,36,'pkt'],['Parle-G Gold 100g','8901719110016','Snacks',8.5,10,40,'pkt'],['Surf Excel 1kg','8901030835469','Cleaning',118,135,5,'pkt'],['Colgate 100g','8901314010520','Personal Care',58,68,14,'pcs'],['Lakme Eyeconic Kajal','8901030654886','Fancy',155,195,6,'pcs'],['Fancy Bangles Box','8909100001081','Fancy',90,140,8,'box'],['Amul Butter 100g','8901262010023','Dairy',54,60,4,'pkt']];
+  list.forEach(([name,barcode,category,cost,price,qty,unit])=>{if(!db.products.some(p=>p.barcode===barcode))db.products.push({id:uid(),name,barcode,category,cost,price,qty,min:5,unit,gst:0,expiry:''})});
+  save();toast('10 Sample Kirana & Fancy items add ho gaye ✓');
+}
+function exportData(share){db.lastBackup=Date.now();const json=JSON.stringify(db,null,1),name='VinodKirana-Backup-'+dayKey()+'.json';if(A&&A.saveFile){const res=share?A.shareFile(name,json,'application/json'):A.saveFile(name,json,'application/json');save();if(!share)toast('Saved: '+res);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=name;a.click();save();toast('Backup download ho gaya ✓')}
+function importData(e){const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.products))throw 0;confirmBox('Backup restore karein? Purana data replace ho jayega.','Restore',()=>{db=migrate(x);save();toast('Restore ho gaya ✓')})}catch(err){toast('Galat backup file')}};r.readAsText(f);e.target.value=''}
+function resetAll(){confirmBox('Saara data delete karna chahte hain?','Delete All',()=>{db=EMPTY();save();toast('Data reset ho gaya')})}
+
+/* HOME & 7-DAY CHART */
+function renderHome(){
+  const t0=dayStart(),m0=monthStart(),tb=db.bills.filter(b=>b.ts>=t0);
+  const tSales=r2(tb.reduce((s,b)=>s+b.total,0)),tProf=r2(tb.reduce((s,b)=>s+(b.profit||0),0));
+  const mSales=r2(db.bills.filter(b=>b.ts>=m0).reduce((s,b)=>s+b.total,0));
+  const udh=r2(db.customers.reduce((s,c)=>s+c.due,0));
+  const low=db.products.filter(p=>pStatus(p)!=='ok'),exp=db.products.filter(expSoon);
+  const sVal=r2(db.products.reduce((s,p)=>s+p.qty*(p.cost||p.price),0));
+  $('sToday').textContent=money(tSales);$('sTodaySub').textContent=tb.length+' bills aaj';
+  $('sProfit').textContent=money(tProf);$('sProfitSub').textContent=tSales>0?Math.round(tProf/tSales*100)+'% margin':'—';
+  $('sUdhaar').textContent=money(udh);$('sMonthSub').textContent='Month: '+money(mSales);
+  $('sAlerts').textContent=low.length+exp.length;$('sStockVal').textContent='Stock: '+money(sVal);
+
+  const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],arr7=[];
+  for(let i=6;i>=0;i--){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dayKey(dt),sum=r2(db.bills.filter(b=>dayKey(new Date(b.ts))===k).reduce((s,b)=>s+b.total,0));arr7.push({lbl:i===0?'Aaj':days[dt.getDay()],sum,today:i===0})}
+  const max7=Math.max(...arr7.map(x=>x.sum),1),tot7=r2(arr7.reduce((s,x)=>s+x.sum,0));
+  $('s7Total').textContent='7 din: '+money(tot7);
+  $('chart7').innerHTML=arr7.map(d=>{const h=d.sum>0?Math.max(12,Math.round(d.sum/max7*100)):4;return`<div class="cbar ${d.today?'today':''}"><span class="val mono">${d.sum>0?money(d.sum):''}</span><div class="stick-wrap"><div class="stick" style="height:${h}%"></div></div><span class="lbl">${d.lbl}</span></div>`}).join('');
+
+  const rows=[...low.slice(0,4).map(p=>`<div class="item row" onclick="stockFilter='low';go('stock')"><span><b>${esc(p.name)}</b> <span class="muted small">${p.qty} ${esc(p.unit)} bacha</span></span><span class="${p.qty<=0?'c-red':'c-amber'} small" style="font-weight:800">${p.qty<=0?'Khatam':'Kam'}</span></div>`),...db.customers.filter(c=>c.due>0).sort((a,b)=>b.due-a.due).slice(0,2).map(c=>`<div class="item row" onclick="custDetail(${c.id})"><span><b>${esc(c.name)}</b> <span class="muted small">udhaar baki</span></span><b class="mono c-red">${money(c.due)}</b></div>`)];
+  $('homeAlerts').innerHTML=rows.join('')||'<div class="empty">Sab badhiya chal raha hai ✓</div>';
+}
+
+function render(){
+  $('shopTitle').textContent=db.shop.name||'Vinod Kirana and Fancy Store';
+  $('shopSub').textContent=db.shop.address?db.shop.address.slice(0,55):'PRO RETAIL OS · ₹ INR';
+  ({home:renderHome,stock:renderStock,billing:()=>{renderResults();renderCart();$('recentBills').innerHTML=db.bills.slice(-5).reverse().map(billRow).join('')||'<div class="empty">Abhi koi bill nahi</div>'},customers:renderCustomers,galla:renderGalla,suppliers:renderSuppliers,maal:renderMaal,reports:renderReports,settings:fillSettings}[page]||(()=>{}))();
+}
+go('home');
+</script>
+</body>
+</html>
